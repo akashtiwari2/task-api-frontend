@@ -1,0 +1,111 @@
+<section class="dashboard-shell">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Dashboard</p>
+      <h1>Welcome, {{ currentUser()?.name || 'there' }}</h1>
+      <p class="subtitle">Manage every task from one focused workspace connected to your Go API.</p>
+    </div>
+
+    <button type="button" class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <section class="stats-grid">
+    <article>
+      <span>Total tasks</span>
+      <strong>{{ tasks().length }}</strong>
+    </article>
+    <article>
+      <span>Pending</span>
+      <strong>{{ pendingCount() }}</strong>
+    </article>
+    <article>
+      <span>Completed</span>
+      <strong>{{ completedCount() }}</strong>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <div class="panel form-panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">{{ editingTaskId() ? 'Edit task' : 'New task' }}</p>
+          <h2>{{ editingTaskId() ? 'Update task details' : 'Create a new task' }}</h2>
+        </div>
+      </div>
+
+      <form [formGroup]="taskForm" (ngSubmit)="submitTask()">
+        <label>
+          <span>Title</span>
+          <input type="text" formControlName="title" placeholder="Finish Angular frontend" />
+          @if (taskForm.controls.title.touched && taskForm.controls.title.invalid) {
+            <small>Title must be at least 2 characters.</small>
+          }
+        </label>
+
+        <label>
+          <span>Description</span>
+          <textarea rows="5" formControlName="description" placeholder="Add login, dashboard, and task CRUD UI."></textarea>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" formControlName="completed" />
+          <span>Mark as completed</span>
+        </label>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+
+        <div class="form-actions">
+          <button class="primary-btn" type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Saving...' : editingTaskId() ? 'Update task' : 'Create task' }}
+          </button>
+
+          @if (editingTaskId()) {
+            <button class="secondary-btn" type="button" (click)="cancelEdit()">Cancel</button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <div class="panel list-panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Task list</p>
+          <h2>Everything on your plate</h2>
+        </div>
+        <button class="secondary-btn" type="button" (click)="loadTasks()">Refresh</button>
+      </div>
+
+      @if (isLoading()) {
+        <p class="state-message">Loading tasks...</p>
+      } @else if (!tasks().length) {
+        <p class="state-message">No tasks yet. Create your first one from the form.</p>
+      } @else {
+        <div class="task-list">
+          @for (task of tasks(); track task.id) {
+            <article class="task-card" [class.completed]="task.completed">
+              <div class="task-main">
+                <label class="task-toggle">
+                  <input type="checkbox" [checked]="task.completed" (change)="toggleTask(task)" />
+                  <span></span>
+                </label>
+
+                <div>
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description || 'No description provided.' }}</p>
+                  <small>Updated {{ task.updated_at | date:'medium' }}</small>
+                </div>
+              </div>
+
+              <div class="task-actions">
+                <button type="button" class="ghost-btn" (click)="editTask(task)">Edit</button>
+                <button type="button" class="ghost-btn danger" (click)="deleteTask(task.id)">Delete</button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</section>
